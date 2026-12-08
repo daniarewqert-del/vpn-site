@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VPN — Тарифы</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+  body {
+    background: #050505;
+    color: #fff;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  
+  #particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+  
+  .container { position: relative; z-index: 2; padding: 30px 15px; width: 100%; max-width: 500px; margin: 0 auto; }
+  
+  h1 {
+    text-align: center;
+    font-size: 2.8rem;
+    margin-bottom: 5px;
+    background: linear-gradient(90deg, #00f0ff, #a855f7, #ff00c8);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    animation: glow 3s ease-in-out infinite alternate;
+    font-weight: 900;
+    letter-spacing: 1px;
+  }
+  @keyframes glow {
+    from { filter: drop-shadow(0 0 10px #00f0ff); }
+    to { filter: drop-shadow(0 0 25px #ff00c8); }
+  }
+  
+  .subtitle { text-align: center; color: #aaa; margin-bottom: 25px; font-size: 1.2rem; }
+
+  /* Таймер скрыт по умолчанию. Если нужно включить - убери display: none; */
+  .timer-box {
+    display: none; 
+    background: rgba(20, 20, 30, 0.8);
+    border: 1px solid #a855f7;
+    border-radius: 15px;
+    padding: 15px;
+    text-align: center;
+    margin-bottom: 25px;
+    box-shadow: 0 0 20px rgba(168, 85, 247, 0.3);
+  }
+  .timer-title { font-size: 1.1rem; color: #ccc; margin-bottom: 5px; }
+  .timer-clock { font-size: 1.8rem; font-weight: bold; color: #00f0ff; text-shadow: 0 0 10px #00f0ff; }
+
+  .tariffs { display: flex; flex-direction: column; gap: 20px; }
+  
+  .card {
+    background: rgba(15, 15, 25, 0.9);
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    border-radius: 20px;
+    padding: 35px 20px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    transition: 0.4s;
+    backdrop-filter: blur(10px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.5);
+  }
+  
+  .card:hover {
+    transform: translateY(-5px) scale(1.02);
+    box-shadow: 0 0 30px rgba(0, 240, 255, 0.6);
+    border-color: #00f0ff;
+  }
+  
+  .card .days { font-size: 1.6rem; font-weight: 700; color: #00f0ff; margin-bottom: 10px; }
+  .card .price { font-size: 2.8rem; font-weight: 900; margin: 15px 0; color: #fff; text-shadow: 0 0 20px #a855f7; }
+  .card .price span { font-size: 1.5rem; color: #aaa; }
+  
+  .btn {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; margin-top: 10px; padding: 18px 0; border-radius: 50px;
+    background: linear-gradient(90deg, #00f0ff, #a855f7);
+    color: #000; font-weight: 900; text-decoration: none; cursor: pointer; border: none;
+    font-size: 1.3rem; transition: 0.3s; box-shadow: 0 0 20px rgba(0, 240, 255, 0.6);
+    text-transform: uppercase;
+  }
+  .btn:hover { transform: scale(1.05); box-shadow: 0 0 40px #00f0ff; }
+
+  /* Модальное окно */
+  .modal {
+    display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.85); z-index: 100; align-items: center; justify-content: center;
+    backdrop-filter: blur(5px);
+  }
+  .modal.active { display: flex; }
+  
+  .modal-content {
+    background: #111; padding: 25px; border-radius: 25px; border: 2px solid #00f0ff;
+    box-shadow: 0 0 50px rgba(0, 240, 255, 0.4); max-width: 90%; width: 400px;
+    text-align: center; position: relative;
+  }
+  
+  .modal-content h2 { color: #00f0ff; margin-bottom: 20px; font-size: 1.8rem; }
+  .modal-text-info { color: #ccc; font-size: 1.1rem; margin-bottom: 20px; }
+  
+  .pay-methods { display: flex; flex-direction: column; gap: 15px; margin-bottom: 20px; }
+  
+  .pay-btn {
+    background: #222; border: 1px solid #444; color: #fff; padding: 15px;
+    border-radius: 15px; font-size: 1.1rem; cursor: pointer; display: flex;
+    justify-content: space-between; align-items: center; transition: 0.3s; font-weight: 600;
+    text-align: left;
+  }
+  .pay-btn:hover { background: #333; border-color: #00f0ff; }
+  .pay-btn .icon { font-size: 1.5rem; margin-right: 10px; }
+  .pay-btn .left { display: flex; align-items: center; }
+  .pay-btn .right { color: #aaa; font-size: 0.9rem; }
+
+  .close-btn {
+    background: #ff00c8; color: #fff; border: none; padding: 12px 30px;
+    border-radius: 50px; cursor: pointer; font-weight: bold; font-size: 1.1rem;
+    width: 100%; margin-top: 10px;
+  }
+
+  /* Окно со звездами */
+  .stars-popup {
+    display: none; position: fixed; bottom: 0; left: 0; right: 0;
+    background: #1a1a1a; border-top-left-radius: 30px; border-top-right-radius: 30px;
+    padding: 30px 20px; text-align: center; z-index: 110;
+    box-shadow: 0 -10px 40px rgba(255, 215, 0, 0.2); border-top: 2px solid #ffd700;
+    animation: slideUp 0.3s ease-out;
+  }
+  @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  
+  .stars-popup .close-popup {
+    position: absolute; top: 15px; left: 15px; background: transparent; border: 1px solid #555;
+    color: #fff; width: 40px; height: 40px; border-radius: 50%; font-size: 1.2rem; cursor: pointer;
+  }
+  .stars-logo { font-size: 4rem; margin-bottom: 10px; }
+  .stars-title { font-size: 1.6rem; font-weight: 800; margin-bottom: 10px; }
+  .stars-sub { color: #aaa; margin-bottom: 20px; font-size: 1.1rem; white-space: pre-line; }
+  
+  .stars-pay-btn {
+    background: #3399ff; color: #fff; border: none; width: 100%; padding: 18px;
+    border-radius: 15px; font-size: 1.2rem; font-weight: 700; cursor: pointer;
+    display: flex; justify-content: center; align-items: center; gap: 10px;
+  }
+</style>
+</head>
+<body>
+
+<canvas id="particles"></canvas>
+
+<div class="container">
+  <h1>NEXUS VPN</h1>
+  <p class="subtitle">Быстрый. Анонимный. Без границ.</p>
+
+  <div class="tariffs">
+    <div class="card">
+      <div class="days">7 дней</div>
+      <div class="price">50 <span>₽</span></div>
+      <button class="btn" onclick="openModal('7 дней', '50 ₽')">Оплатить</button>
+    </div>
+    <div class="card">
+      <div class="days">14 дней</div>
+      <div class="price">90 <span>₽</span></div>
+      <button class="btn" onclick="openModal('14 дней', '90 ₽')">Оплатить</button>
+    </div>
+    <div class="card">
+      <div class="days">30 дней</div>
+      <div class="price">200 <span>₽</span></div>
+      <button class="btn" onclick="openModal('30 дней', '200 ₽')">Оплатить</button>
+    </div>
+    <div class="card">
+      <div class="days">60 дней</div>
+      <div class="price">350 <span>₽</span></div>
+      <button class="btn" onclick="openModal('60 дней', '350 ₽')">Оплатить</button>
+    </div>
+  </div>
+</div>
+
+<!-- Основное окно оплаты -->
+<div class="modal" id="paymentModal">
+  <div class="modal-content">
+    <h2>Выбор оплаты</h2>
+    <p class="modal-text-info" id="modalTariffInfo">Тариф: 7 дней — 50 ₽</p>
+    
+    <div class="pay-methods">
+      <!-- СБП / Карты (открывает алерт с реквизитами) -->
+      <button class="pay-btn" onclick="showSBPInfo()">
+        <div class="left"><span class="icon">🏦</span> СБП / Карты</div>
+        <div class="right">Перевод</div>
+      </button>
+      
+      <!-- Звезды -->
+      <button class="pay-btn" onclick="openStarsPopup()">
+        <div class="left"><span class="icon">⭐</span> Telegram Stars</div>
+        <div class="right" id="starsPrice">~34 ⭐</div>
+      </button>
+      
+      <!-- Крипта @xrocket -->
+      <button class="pay-btn" onclick="window.open('https://t.me/xrocket', '_blank')">
+        <div class="left"><span class="icon">💎</span> Крипта</div>
+        <div class="right">@xrocket</div>
+      </button>
+
+      <!-- Поддержка @ahubit -->
+      <button class="pay-btn" onclick="window.open('https://t.me/ahubit', '_blank')">
+        <div class="left"><span class="icon">💬</span> Поддержка</div>
+        <div class="right">@ahubit</div>
+      </button>
+    </div>
+
+    <button class="close-btn" onclick="closeModal()">Отмена</button>
+  </div>
+</div>
+
+<!-- Окно со звездами (нижняя панель) -->
+<div class="stars-popup" id="starsPopup">
+  <button class="close-popup" onclick="closeStarsPopup()">✕</button>
+  <div class="stars-logo">⭐</div>
+  <div class="stars-title">Подтверждение покупки</div>
+  <div class="stars-sub" id="starsPopupText">К оплате: 50 ₽\nКурс: 1 звезда = 1.50 ₽\nСумма: 34 звёзд</div>
+  
+  <button class="stars-pay-btn" onclick="payWithStars()">
+    Подтвердить и оплатить ⭐ <span id="starsBtnCount">34</span>
+  </button>
+</div>
+
+<script>
+  // ================= ЧАСТИЦЫ =================
+  const canvas = document.getElementById('particles');
+  const ctx = canvas.getContext('2d');
+  let particles = [];
+  
+  function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+  window.addEventListener('resize', resize);
+  resize();
+
+  for (let i = 0; i < 60; i++) {
+    particles.push({
+      x: Math.random() * canvas.width, y: Math.random() * canvas.height,
+      r: Math.random() * 2 + 0.5, dx: (Math.random() - 0.5) * 0.8, dy: (Math.random() - 0.5) * 0.8,
+      color: Math.random() > 0.5 ? '#00f0ff' : '#a855f7'
+    });
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    particles.forEach(p => {
+      p.x += p.dx; p.y += p.dy;
+      if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+      if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color; ctx.shadowBlur = 15; ctx.shadowColor = p.color; ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // ================= МОДАЛКА ОПЛАТЫ =================
+  let currentPrice = 0;
+
+  function openModal(days, priceStr) {
+    document.getElementById('modalTariffInfo').innerText = `Тариф: ${days} — ${priceStr}`;
+    currentPrice = parseInt(priceStr.replace(/\D/g, ''));
+    
+    // Считаем звезды
+    const starsCount = Math.ceil(currentPrice / 1.50);
+    document.getElementById('starsPrice').innerText = `~${starsCount} ⭐`;
+    document.getElementById('starsBtnCount').innerText = starsCount;
+
+    document.getElementById('paymentModal').classList.add('active');
+  }
+
+  function closeModal() { document.getElementById('paymentModal').classList.remove('active'); }
+
+  // ================= РЕКВИЗИТЫ СБП =================
+  function showSBPInfo() {
+    alert(
+      "🏦 РЕКВИЗИТЫ ДЛЯ ОПЛАТЫ:\n\n" +
+      "📱 СБП (Сбер): +79991234567\n" +
+      "💳 Карта ОЗОН: 2204 3211 0973 2206\n\n" +
+      "После перевода отправьте чек (скриншот) в наш чат поддержки: @ahubit"
+    );
+  }
+
+  // ================= ЗВЕЗДЫ =================
+  function openStarsPopup() {
+    const stars = Math.ceil(currentPrice / 1.5);
+    document.getElementById('starsPopupText').innerText = 
+      `К оплате: ${currentPrice} ₽\nКурс: 1 звезда = 1.50 ₽\nСумма: ${stars} звёзд`;
+    document.getElementById('starsPopup').style.display = 'block';
+  }
+
+  function closeStarsPopup() { document.getElementById('starsPopup').style.display = 'none'; }
+
+  function payWithStars() {
+    // ВАЖНО: Здесь в будущем будет вызов Telegram Web App
+    alert(`Оплата звездами (${Math.ceil(currentPrice / 1.5)} шт) пока не подключена к боту.\n\nЕсли вы оплатили вручную, отправьте скриншот @ahubit`);
+  }
+</script>
+</body>
+</html>
